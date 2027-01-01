@@ -1,8 +1,1 @@
-{
-  "name": "CNE — Cérémonies Nuptiales Elisha",
-  "short_name": "CNE",
-  "start_url": "./",
-  "display": "standalone",
-  "background_color": "#f5f2e9",
-  "theme_color": "#073b2c"
-}
+{"name":"ELYOUNG NUPTIA","short_name":"ELYOUNG","start_url":"./","display":"standalone","background_color":"#f5f2e9","theme_color":"#073b2c","icons":[{"src":"elyoung-nuptia-logo.png","sizes":"any","type":"image/png"}]}

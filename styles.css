@@ -25,3 +25,6 @@
 .photo-editor select{width:100%;padding:8px;font-size:12px}
 .invite img{height:auto;max-height:none}
 .public-gallery-photo{display:block;height:auto;max-height:none;margin:14px auto;border-radius:10px}
+
+/* Identité visuelle ELYOUNG NUPTIA */
+.brand-logo{display:flex;align-items:center;gap:10px;font-size:18px;line-height:1.15;white-space:nowrap}.brand-logo img{width:62px;height:48px;object-fit:contain;border-radius:5px;background:#f7f2e8}.brand-logo span{display:block}.brand-logo small{font-size:9px;letter-spacing:1.5px;margin-top:4px}.footer-logo{display:block;width:min(230px,65vw);max-height:110px;object-fit:contain;margin:0 auto 12px;border-radius:5px}.invitation-brand-logo{display:block;width:min(220px,70%);height:auto;max-height:145px;object-fit:contain;margin:0 auto 18px;background:#f7f2e8;border-radius:5px}.admin-top .brand-logo img{width:58px;height:44px}@media(max-width:700px){.brand-logo{font-size:15px;gap:7px}.brand-logo img{width:48px;height:40px}.brand-logo small{font-size:8px;letter-spacing:1px}.invitation-brand-logo{max-height:115px}}

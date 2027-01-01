@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#073b2c"><title>CNE — Cérémonies Nuptiales Elisha</title>
+<meta name="theme-color" content="#073b2c"><title>ELYOUNG NUPTIA — Cérémonies & Invitations</title><link rel="icon" type="image/png" href="elyoung-nuptia-logo.png">
 <link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="styles.css">
 <script src="https://unpkg.com/html5-qrcode" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
@@ -10,16 +10,16 @@
 <script type="module" src="app.js"></script>
 </head>
 <body>
-<header id="publicHeader"><a class="brand" href="#" id="brandHome">CNE <small>CÉRÉMONIES NUPTIALES ELISHA</small></a><nav><a href="#features">Fonctions</a><a href="#administration" id="adminNav">Administration</a></nav><div><button id="loginOpen">Connexion</button> <button class="gold" id="signupOpen">Créer un compte</button></div></header>
+<header id="publicHeader"><a class="brand brand-logo" href="#" id="brandHome"><img src="elyoung-nuptia-logo.png" alt="Logo ELYOUNG NUPTIA"><span>ELYOUNG NUPTIA<small>CÉRÉMONIES & INVITATIONS</small></span></a><nav><a href="#features">Fonctions</a><a href="#administration" id="adminNav">Administration</a></nav><div><button id="loginOpen">Connexion</button> <button class="gold" id="signupOpen">Créer un compte</button></div></header>
 <main>
 <div id="publicView">
 <section class="hero"><p class="eyebrow">L'élégance de vos plus beaux moments</p><h1>Une invitation à votre image.<br><i>Un souvenir pour toujours.</i></h1><p>Créez vos cérémonies, gérez vos invités et contrôlez les accès par invitation numérique.</p><button class="gold" id="heroSignup">Commencer</button></section>
 <section id="features" class="features"><article><h3>Plusieurs cérémonies</h3><p>Un espace organisateur pour gérer chaque événement.</p></article><article><h3>Invitations QR</h3><p>Liens individuels, RSVP et contrôle des entrées.</p></article><article><h3>Équipe d'accueil</h3><p>Affectation d'agents et historique des contrôles.</p></article></section>
-<section id="administration" class="panel admin-entry"><p class="eyebrow">ESPACE PRIVÉ</p><h2>Administration CNE</h2><p>Accédez à votre espace sécurisé de gestion des cérémonies, invitations, agents et contrôles QR.</p><button id="adminLogin" class="gold" type="button">Accéder à l’administration</button></section>
+<section id="administration" class="panel admin-entry"><p class="eyebrow">ESPACE PRIVÉ</p><h2>Administration ELYOUNG NUPTIA</h2><p>Accédez à votre espace sécurisé de gestion des cérémonies, invitations, agents et contrôles QR.</p><button id="adminLogin" class="gold" type="button">Accéder à l’administration</button></section>
 </div>
 <section id="adminView" class="hidden">
-<div class="admin-top"><a class="brand" href="#" id="adminBrand">CNE <small>ADMINISTRATION</small></a><div><button id="backPublic">Retour au site public</button> <button id="adminLogout" class="gold hidden">Déconnexion</button></div></div>
-<div class="admin-heading"><p class="eyebrow">ESPACE DE GESTION SÉCURISÉ</p><h1>Administration CNE</h1><p>Gérez vos cérémonies, vos invités, vos agents et les contrôles d’accès.</p></div>
+<div class="admin-top"><a class="brand brand-logo" href="#" id="adminBrand"><img src="elyoung-nuptia-logo.png" alt="Logo ELYOUNG NUPTIA"><span>ELYOUNG NUPTIA<small>ESPACE DE GESTION</small></span></a><div><button id="backPublic">Retour au site public</button> <button id="adminLogout" class="gold hidden">Déconnexion</button></div></div>
+<div class="admin-heading"><p class="eyebrow">ESPACE DE GESTION SÉCURISÉ</p><h1>Administration ELYOUNG NUPTIA</h1><p>Gérez vos cérémonies, vos invités, vos agents et les contrôles d’accès.</p></div>
 <section id="workspace">
 <div class="admin-menu"><a href="#dashboard">Vue générale</a><a href="#ceremonies">Cérémonies</a><a href="#guests">Invitations et invités</a><a href="#agents">Agents</a><a href="#scanner">Scanner QR</a><a href="#reports">Rapports</a></div>
 <div id="signedOut" class="panel"><h2>Votre espace privé</h2><p>Connectez-vous ou créez un compte organisateur.</p><button id="loginOpen2">Connexion</button><button class="gold" id="signupOpen2">Créer un compte</button></div>
@@ -41,6 +41,6 @@
 </div></section>
 </section>
 <section id="public-invite" class="hidden"><div id="publicCard" class="invite"></div><div class="panel narrow"><h2>Confirmer votre présence</h2><form id="rsvpForm"><input name="guestName" required placeholder="Votre nom"><select name="attendance"><option value="yes">Je serai présent(e)</option><option value="no">Je ne pourrai pas venir</option></select><button class="gold">Envoyer ma réponse</button></form><p id="rsvpStatus"></p></div></section>
-</main><footer id="publicFooter">CNE · CÉRÉMONIES NUPTIALES ELISHA</footer>
+</main><footer id="publicFooter"><img class="footer-logo" src="elyoung-nuptia-logo.png" alt="Logo ELYOUNG NUPTIA"><div>ELYOUNG NUPTIA · CÉRÉMONIES & INVITATIONS</div></footer>
 <dialog id="authDialog"><button id="closeDialog" class="close">×</button><h2 id="authTitle">Connexion</h2><form id="authForm"><label id="nameLabel">Nom complet<input name="name"></label><label>E-mail<input name="email" type="email" required></label><label>Mot de passe<input name="password" type="password" required minlength="8"></label><button class="green" id="authSubmit">Se connecter</button></form><button id="switchAuth">Créer un compte</button><p id="authStatus"></p></dialog><dialog id="qrDialog"><button id="closeQr" class="close">×</button><h2>Invitation QR CNE</h2><div id="qrDisplay"></div><p id="qrLinkText"></p><button id="copyQrLink" class="gold">Copier le lien</button></dialog><div id="toast"></div>
 </body></html>
