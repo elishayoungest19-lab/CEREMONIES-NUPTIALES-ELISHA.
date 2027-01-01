@@ -1,65 +1,37 @@
 <!doctype html>
 <html lang="fr">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#075b3b">
-  <meta name="description" content="CEREMONIES NUPTIALES ELISHA — invitations numériques élégantes pour vos cérémonies.">
-  <title>CEREMONIES NUPTIALES ELISHA</title>
-  <link rel="stylesheet" href="styles.css">
-  <script src="app.js" defer></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#075b3b">
+<title>CEREMONIES NUPTIALES ELISHA — V2</title>
+<link rel="stylesheet" href="styles.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+<script src="app.js" defer></script>
 </head>
 <body>
-<header class="topbar">
-  <a class="brand" href="#accueil"><span class="monogram">CNE</span><span>CEREMONIES NUPTIALES<br><b>ELISHA</b></span></a>
-  <nav><a href="#ceremonies">Cérémonies</a><a href="#fonctionnement">Comment ça marche</a><a class="nav-button" href="#creer">Créer une invitation</a></nav>
-</header>
+<header class="topbar"><a class="brand" href="#accueil"><span class="monogram">CNE</span><span>CEREMONIES NUPTIALES<br><b>ELISHA</b></span></a><nav><a href="#ceremonies">Cérémonies</a><a href="#gestion">Gestion invités</a><a class="nav-button" href="#gestion">Espace organisateur</a></nav></header>
 <main>
-<section class="hero" id="accueil">
-  <div class="hero-copy">
-    <p class="eyebrow">L’élégance de vos plus beaux moments</p>
-    <h1>Annoncez votre union avec <em>élégance.</em></h1>
-    <p class="lead">Créez une invitation nuptiale numérique, partagez-la avec vos proches et préparez le suivi de leurs confirmations, directement depuis votre téléphone.</p>
-    <a class="gold-button" href="#creer">Commencer mon invitation</a>
-    <p class="hero-foot">Fiançailles · Mariage traditionnel · Civil · Religieux</p>
-  </div>
-  <div class="invitation" aria-label="Identité visuelle CNE">
-    <div class="ornament">✧ ❦ ✧</div><div class="big-cne">CNE</div><div class="gold-line"></div>
-    <p>CEREMONIES NUPTIALES</p><strong>ELISHA</strong><small>Vos instants précieux, magnifiés.</small>
-  </div>
+<section class="hero" id="accueil"><div><p class="eyebrow">L’élégance de vos plus beaux moments</p><h1>Vos invitations, <em>en toute élégance.</em></h1><p class="lead">Préparez votre cérémonie, créez des invitations individuelles et organisez l’accueil de vos invités grâce à un QR Code personnel.</p><a class="gold-button" href="#gestion">Découvrir la gestion des invités</a><p class="hero-foot">Fiançailles · Mariage traditionnel · Civil · Religieux</p></div><div class="invitation"><div class="ornament">✧ ❦ ✧</div><div class="big-cne">CNE</div><div class="gold-line"></div><p>CEREMONIES NUPTIALES</p><strong>ELISHA</strong><small>Vos instants précieux, magnifiés.</small></div></section>
+<section class="section" id="ceremonies"><p class="eyebrow center">Nos cérémonies</p><h2>Chaque célébration mérite une invitation unique.</h2><div class="types">
+<button type="button" data-type="Fiançailles"><span>♡</span><b>Fiançailles</b><small>L’engagement de deux familles</small></button>
+<button type="button" data-type="Mariage traditionnel"><span>❧</span><b>Mariage traditionnel</b><small>L’union dans la tradition</small></button>
+<button type="button" data-type="Mariage civil"><span>⌂</span><b>Mariage civil</b><small>L’officialisation de votre union</small></button>
+<button type="button" data-type="Mariage religieux"><span>✧</span><b>Mariage religieux</b><small>Une célébration dans la foi</small></button></div></section>
+<section class="section pale"><p class="eyebrow center">Accueil maîtrisé</p><h2>Une invitation personnelle. Un accès contrôlé.</h2><div class="steps"><article><b>01</b><h3>Un QR Code par invité</h3><p>Chaque invitation possède une référence unique, liée à un invité précis.</p></article><article><b>02</b><h3>Accompagnateurs définis</h3><p>L’organisateur fixe le nombre de personnes supplémentaires autorisées avec chaque invité.</p></article><article><b>03</b><h3>Contrôle à l’entrée</h3><p>L’agent vérifie le code, enregistre l’arrivée et bloque toute seconde utilisation.</p></article></div></section>
+<section class="management" id="gestion"><div class="management-head"><div><p class="eyebrow">Espace organisateur — démonstration V2</p><h2>Gestion des invités et réception</h2><p>Ajoutez vos invités, préparez leurs QR Codes et testez le contrôle d’accès.</p></div><div class="demo-label">MODE DÉMONSTRATION</div></div>
+<div class="dashboard-stats"><div><span id="total-guests">0</span><small>Invitations créées</small></div><div><span id="total-allowed">0</span><small>Personnes autorisées</small></div><div><span id="total-arrived">0</span><small>Personnes enregistrées</small></div></div>
+<div class="management-grid">
+<section class="panel"><h3>1. Ajouter un invité</h3><form id="guest-form">
+<label>Nom complet de l’invité<input id="guest-name" required maxlength="90" placeholder="Ex. : Jean-Baptiste"></label>
+<label>Contact WhatsApp (facultatif)<input id="guest-phone" type="tel" placeholder="+243..."></label>
+<label>Catégorie<select id="guest-category"><option>Standard</option><option>VIP</option><option>Famille / proches</option></select></label>
+<label>Nombre d’accompagnateurs autorisés<input id="guest-companions" type="number" min="0" max="10" value="0" required></label>
+<button class="green-button" type="submit">Créer l’invitation et le QR Code</button>
+<p class="hint">Le nombre autorisé comprend l’invité principal plus ses accompagnateurs.</p></form><div id="new-invitation" class="new-invitation" hidden><h4>Invitation créée</h4><div id="qr-code"></div><p id="qr-summary"></p><button type="button" class="gold-button" id="print-invite">Imprimer / enregistrer en PDF</button></div></section>
+<section class="panel"><h3>2. Contrôle à la réception</h3><p class="hint">Scannez le QR Code avec la caméra ou saisissez sa référence manuellement.</p><div class="scanner-actions"><button type="button" class="green-button" id="start-scan">Ouvrir la caméra</button><button type="button" class="light-button" id="stop-scan">Arrêter</button></div><video id="camera" playsinline hidden></video><label>Référence d’invitation<input id="manual-code" placeholder="Ex. CNE-XXXXXX"></label><button type="button" class="gold-button" id="verify-code">Vérifier l’invitation</button><div id="checkin-result" class="checkin-result" role="status" aria-live="polite"></div></section>
+</div>
+<section class="panel guest-list-panel"><div class="list-head"><h3>3. Liste des invités</h3><button type="button" class="light-button" id="clear-demo">Effacer les données de démonstration</button></div><div class="table-wrap"><table><thead><tr><th>Invité</th><th>Catégorie</th><th>Accompagnateurs</th><th>Référence</th><th>Statut</th></tr></thead><tbody id="guest-list"><tr><td colspan="5">Aucune invitation créée pour le moment.</td></tr></tbody></table></div></section>
+<p class="security-note">Important : cette V2 est un prototype local. Les données sont enregistrées uniquement dans le navigateur de cet appareil. Les QR Codes et le contrôle sont destinés aux essais. Avant un événement réel, il faudra connecter Firebase, sécuriser les accès et synchroniser les contrôles entre les appareils des agents.</p>
 </section>
-<section class="section" id="ceremonies">
-  <p class="eyebrow center">Nos cérémonies</p><h2>Chaque célébration mérite une invitation unique.</h2>
-  <div class="types">
-    <button type="button" data-type="Fiançailles"><span>♡</span><b>Fiançailles</b><small>L’engagement de deux familles</small></button>
-    <button type="button" data-type="Mariage traditionnel"><span>❧</span><b>Mariage traditionnel</b><small>L’union dans la tradition</small></button>
-    <button type="button" data-type="Mariage civil"><span>⌂</span><b>Mariage civil</b><small>L’officialisation de votre union</small></button>
-    <button type="button" data-type="Mariage religieux"><span>✧</span><b>Mariage religieux</b><small>Une célébration dans la foi</small></button>
-  </div>
-</section>
-<section class="section pale" id="fonctionnement">
-  <p class="eyebrow center">Simple et pratique</p><h2>De la création au jour de la cérémonie.</h2>
-  <div class="steps">
-    <article><b>01</b><h3>Créez votre événement</h3><p>Ajoutez les noms, la date, l’heure, la salle et l’adresse. Les détails manquants pourront être complétés plus tard.</p></article>
-    <article><b>02</b><h3>Personnalisez l’invitation</h3><p>Choisissez une présentation raffinée et un message qui vous ressemble.</p></article>
-    <article><b>03</b><h3>Invitez vos proches</h3><p>Préparez le partage de l’invitation et le suivi des réponses de vos invités.</p></article>
-  </div>
-</section>
-<section class="create" id="creer">
-  <div class="create-intro"><p class="eyebrow">Votre événement commence ici</p><h2>Préparons votre invitation.</h2><p>Vous pouvez commencer même si l’heure ou la salle ne sont pas encore confirmées.</p><div class="note">✦ Les informations pourront être complétées ou modifiées ultérieurement.</div></div>
-  <form id="event-form">
-    <label>Type de cérémonie<select id="type" required><option value="">Choisir une cérémonie</option><option>Fiançailles</option><option>Mariage traditionnel</option><option>Mariage civil</option><option>Mariage religieux</option></select></label>
-    <label>Nom(s) des personnes célébrées<input id="names" required placeholder="Ex. : Grâce & David"></label>
-    <div class="two">
-      <label>Date prévue <small>(facultatif)</small><input id="date" type="date"></label>
-      <label>Heure <small>(à confirmer)</small><input id="time" type="time"></label>
-    </div>
-    <label>Salle <small>(à confirmer)</small><input id="hall" placeholder="Nom de la salle"></label>
-    <label>Adresse <small>(à confirmer)</small><textarea id="address" rows="2" placeholder="Adresse complète et repères"></textarea></label>
-    <button class="green-button" type="submit">Prévisualiser l’événement</button>
-    <p class="result" id="result" role="status" aria-live="polite"></p>
-  </form>
-</section>
-</main>
-<footer><b>CNE · CEREMONIES NUPTIALES ELISHA</b><p>Les plus beaux moments méritent d’être annoncés avec élégance.</p><small>© <span id="year"></span> CEREMONIES NUPTIALES ELISHA</small></footer>
+</main><footer><b>CNE · CEREMONIES NUPTIALES ELISHA</b><p>Les plus beaux moments méritent d’être annoncés avec élégance.</p><small>© <span id="year"></span> CEREMONIES NUPTIALES ELISHA</small></footer>
 </body></html>
