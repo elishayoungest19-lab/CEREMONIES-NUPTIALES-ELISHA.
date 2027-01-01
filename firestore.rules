@@ -20,7 +20,8 @@ service cloud.firestore {
       allow list: if admin();
       allow update: if signed() && request.auth.uid == uid
         && request.resource.data.role == resource.data.role
-        && request.resource.data.uid == resource.data.uid;
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','email','updatedAt']);
       allow delete: if false;
     }
 
@@ -40,6 +41,7 @@ service cloud.firestore {
         && request.resource.data.agentUid != request.auth.uid
         && request.resource.data.eventId is string
         && ownerEvent(request.resource.data.eventId)
+        && exists(/databases/$(database)/documents/users/$(request.resource.data.agentUid))
         && aid == request.resource.data.eventId + '_' + request.resource.data.agentUid
         && request.resource.data.active == true;
       allow get: if admin() || (signed() && (resource.data.ownerId == request.auth.uid || resource.data.agentUid == request.auth.uid));
@@ -54,10 +56,10 @@ service cloud.firestore {
     }
 
     match /invitations/{iid} {
-      allow create: if signed() && request.resource.data.ownerId == request.auth.uid
+      allow create: if signed() && request.resource.data.keys().hasOnly(['ownerId','eventId','name','companions','reference','status','createdAt'])
+        && request.resource.data.ownerId == request.auth.uid
         && request.resource.data.eventId is string && ownerEvent(request.resource.data.eventId)
         && request.resource.data.name is string && request.resource.data.name.size() > 1
-        && request.resource.data.phone is string
         && request.resource.data.companions is int && request.resource.data.companions >= 0 && request.resource.data.companions <= 10
         && request.resource.data.reference is string && request.resource.data.status == 'pending';
       // Owner may list private invitations; agent may only get one invitation by ID for QR check.
@@ -73,6 +75,19 @@ service cloud.firestore {
         && request.resource.data.processedBy == request.auth.uid
         && (request.resource.data.status != 'denied' || (request.resource.data.denialReason is string && request.resource.data.denialReason.size() > 0));
       allow delete: if false;
+    }
+
+
+    match /invitationPrivate/{iid} {
+      allow create: if signed() && request.resource.data.keys().hasOnly(['ownerId','eventId','phone'])
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.eventId is string && ownerEvent(request.resource.data.eventId)
+        && request.resource.data.phone is string
+        && exists(/databases/$(database)/documents/invitations/$(iid))
+        && get(/databases/$(database)/documents/invitations/$(iid)).data.ownerId == request.auth.uid;
+      allow get: if admin() || (signed() && resource.data.ownerId == request.auth.uid);
+      allow list: if false;
+      allow update, delete: if false;
     }
 
     match /publicEvents/{eid} {
