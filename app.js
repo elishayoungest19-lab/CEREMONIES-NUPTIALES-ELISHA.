@@ -1,301 +1,62 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, updateProfile, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getFirestore, doc, setDoc, getDoc, collection, addDoc, getDocs, query, where, serverTimestamp, runTransaction, updateDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,onAuthStateChanged,updateProfile,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {getFirestore,doc,setDoc,getDoc,collection,addDoc,getDocs,query,where,serverTimestamp,runTransaction,updateDoc,orderBy} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-// CNE V5 — Firebase + Cloudinary
-const firebaseConfig = {
-  apiKey: "AIzaSyCL4kU03lT94msaFOwl31fpxDqk9ADrE",
-  authDomain: "ceremonies-nuptiales-elisha.firebaseapp.com",
-  projectId: "ceremonies-nuptiales-elisha",
-  storageBucket: "ceremonies-nuptiales-elisha.firebasestorage.app",
-  messagingSenderId: "239431871919",
-  appId: "1:239431871919:web:40b118b8535cdf15e0135a",
-  measurementId: "G-K5J051ENM4"
-};
-const CLOUDINARY_CLOUD_NAME = "y1muxa6v";
-const CLOUDINARY_UPLOAD_PRESET = "cne_unsigned";
-const CLOUDINARY_UPLOAD_URL = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`;
-
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
-const $ = id => document.getElementById(id);
-let currentUser = null;
-let currentEvent = null;
-let currentEventId = null;
-let theme = "emerald";
-let isSignup = true;
-let selectedFiles = [];
-let uploadedPhotos = [];
-
-const toast = msg => {
-  const el = $("toast");
-  if (!el) return;
-  el.textContent = msg;
-  el.classList.add("show");
-  setTimeout(() => el.classList.remove("show"), 3000);
-};
-const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const safeImage = value => {
-  try { const u = new URL(value); return u.protocol === "https:" && u.hostname.endsWith("cloudinary.com") ? u.href : ""; }
-  catch { return ""; }
-};
-function humanError(e) {
-  const code = e?.code || "";
-  return ({
-    "auth/email-already-in-use":"Cette adresse e-mail possède déjà un compte.",
-    "auth/invalid-email":"Adresse e-mail invalide.",
-    "auth/weak-password":"Choisissez un mot de passe d'au moins 8 caractères.",
-    "auth/invalid-credential":"Adresse e-mail ou mot de passe incorrect.",
-    "auth/too-many-requests":"Trop de tentatives. Réessayez plus tard.",
-    "permission-denied":"Accès refusé par les règles Firestore. Vérifiez les règles V5.",
-    "storage/unauthorized":"Le stockage des photos a refusé l'envoi. Vérifiez le preset Cloudinary."
-  })[code] || e?.message || "Une erreur est survenue.";
-}
-
-const authDialog = $("authDialog");
-function openAuth(signup) {
-  isSignup = signup;
-  $("authTitle").textContent = signup ? "Créer mon compte" : "Connexion";
-  $("authSubmit").textContent = signup ? "Créer mon compte" : "Se connecter";
-  $("switchAuth").textContent = signup ? "Déjà inscrit ? Se connecter" : "Nouveau ici ? Créer un compte";
-  $("authForm").elements.name.closest("label").classList.toggle("hidden", !signup);
-  $("authForm").elements.password.autocomplete = signup ? "new-password" : "current-password";
-  $("authStatus").textContent = "";
-  authDialog.showModal();
-}
-["loginOpen","loginOpen2"].forEach(id => { if ($(id)) $(id).onclick = () => openAuth(false); });
-["signupOpen","signupOpen2","heroSignup"].forEach(id => { if ($(id)) $(id).onclick = () => openAuth(true); });
-$("switchAuth").onclick = () => openAuth(!isSignup);
-$("authForm").onsubmit = async e => {
-  e.preventDefault();
-  const f = e.currentTarget;
-  const name = f.elements.name.value.trim();
-  const email = f.elements.email.value.trim();
-  const password = f.elements.password.value;
-  $("authSubmit").disabled = true;
-  $("authStatus").textContent = "Connexion en cours…";
-  try {
-    if (isSignup) {
-      const cred = await createUserWithEmailAndPassword(auth, email, password);
-      if (name) await updateProfile(cred.user, { displayName: name });
-      await setDoc(doc(db, "users", cred.user.uid), { uid:cred.user.uid, name, email, role:"owner", createdAt:serverTimestamp() });
-    } else await signInWithEmailAndPassword(auth, email, password);
-    authDialog.close(); f.reset(); toast("Connexion réussie.");
-  } catch (err) { $("authStatus").textContent = humanError(err); }
-  finally { $("authSubmit").disabled = false; }
-};
-$("logoutBtn").onclick = () => signOut(auth);
-
-onAuthStateChanged(auth, async user => {
-  currentUser = user;
-  $("signedOut").classList.toggle("hidden", !!user);
-  $("signedIn").classList.toggle("hidden", !user);
-  if (user) {
-    $("welcomeName").textContent = `Bonjour ${user.displayName || ""}`;
-    $("accountEmail").textContent = user.email || "";
-    await loadDashboard();
+// Configuration officielle communiquée depuis Firebase Console le 01/01/2027.
+const firebaseConfig={apiKey:"AIzaSyCL4kU_O03lT94msaFOwl31fpxDqk9ADrE",authDomain:"ceremonies-nuptiales-elisha.firebaseapp.com",projectId:"ceremonies-nuptiales-elisha",storageBucket:"ceremonies-nuptiales-elisha.firebasestorage.app",messagingSenderId:"239431871919",appId:"1:239431871919:web:40b118b8535cdf15e0135a",measurementId:"G-K5J051ENM4"};
+const ADMIN_UID="EHKVJWMu8xWHS272Kgcor5oHMFu1"; // Remplacer par votre UID Firebase réel avant activation de l'administration générale.
+const CLOUDINARY_CLOUD_NAME="y1muxa6v", CLOUDINARY_UPLOAD_PRESET="cne_unsigned";
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+const $=id=>document.getElementById(id);
+let user=null,role="guest",events=[],eventId="",eventData=null,guests=[],scanner=null,photos=[],agentAssignments=[];
+let signup=false;
+const say=m=>{if($("toast")){$("toast").textContent=m;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),3200)}};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const err=e=>({ "auth/api-key-not-valid":"Clé API Firebase invalide. Vérifiez la configuration Firebase.","auth/invalid-credential":"E-mail ou mot de passe incorrect.","auth/email-already-in-use":"Cette adresse possède déjà un compte.","permission-denied":"Permission refusée par les règles Firestore.","auth/too-many-requests":"Trop de tentatives. Réessayez plus tard."}[e?.code]||e?.message||"Erreur inconnue.");
+function openAuth(s){signup=s;$("authTitle").textContent=s?"Créer mon compte":"Connexion";$("authSubmit").textContent=s?"Créer mon compte":"Se connecter";$("nameLabel").classList.toggle("hidden",!s);$("authStatus").textContent="";$("authDialog").showModal()}
+["loginOpen","loginOpen2"].forEach(id=>$(id).onclick=()=>openAuth(false));["signupOpen","signupOpen2","heroSignup"].forEach(id=>$(id).onclick=()=>openAuth(true));$("closeDialog").onclick=()=>$("authDialog").close();$("switchAuth").onclick=()=>openAuth(!signup);
+$("authForm").onsubmit=async e=>{e.preventDefault();const f=e.currentTarget;$("authSubmit").disabled=true;try{if(signup){const c=await createUserWithEmailAndPassword(auth,f.elements.email.value.trim(),f.elements.password.value);if(f.elements.name.value.trim())await updateProfile(c.user,{displayName:f.elements.name.value.trim()});await setDoc(doc(db,"users",c.user.uid),{uid:c.user.uid,name:f.elements.name.value.trim(),email:c.user.email,role:"owner",createdAt:serverTimestamp()})}else await signInWithEmailAndPassword(auth,f.elements.email.value.trim(),f.elements.password.value);$("authDialog").close();f.reset()}catch(x){$("authStatus").textContent=err(x)}finally{$("authSubmit").disabled=false}};
+$("logoutBtn").onclick=()=>signOut(auth);
+onAuthStateChanged(auth,async u=>{user=u;$("signedOut").classList.toggle("hidden",!!u);$("signedIn").classList.toggle("hidden",!u);if(!u)return;$("welcomeName").textContent=`Bonjour ${u.displayName||""}`;$("accountEmail").textContent=u.email||"";try{const us=await getDoc(doc(db,"users",u.uid));role=us.exists()?us.data().role:"owner";if(u.uid===ADMIN_UID)role="platformAdmin";await loadEvents();if(role==="platformAdmin"){$("adminPanel").classList.remove("hidden");await loadAdminDashboard()}}catch(e){say(err(e))}});
+async function loadEvents(){
+  if(role==="platformAdmin"){
+    const s=await getDocs(collection(db,"events"));events=s.docs.map(d=>({id:d.id,...d.data()}));
+  }else{
+    const own=await getDocs(query(collection(db,"events"),where("ownerId","==",user.uid)));
+    const owned=own.docs.map(d=>({id:d.id,...d.data()}));
+    const as=await getDocs(query(collection(db,"eventAgents"),where("agentUid","==",user.uid),where("active","==",true)));
+    agentAssignments=as.docs.map(d=>({id:d.id,...d.data()}));
+    const assigned=[];
+    for(const a of agentAssignments){const ev=await getDoc(doc(db,"events",a.eventId));if(ev.exists())assigned.push({id:ev.id,...ev.data(),_agent:true});}
+    const byId=new Map([...owned,...assigned].map(x=>[x.id,x]));events=[...byId.values()];
+    if(!owned.length&&assigned.length)role="agent";
   }
-});
-
-async function loadDashboard() {
-  if (!currentUser) return;
-  try {
-    const snap = await getDocs(query(collection(db,"events"),where("ownerId","==",currentUser.uid)));
-    $("eventCount").textContent = snap.size;
-    if (!snap.empty) {
-      const ev = snap.docs.sort((a,b)=>(b.data().createdAt?.seconds||0)-(a.data().createdAt?.seconds||0))[0];
-      currentEvent = ev.data(); currentEventId = ev.id; theme = currentEvent.theme || "emerald";
-      fillEvent(currentEvent); await loadGuests();
-    } else {
-      currentEvent = null; currentEventId = null;
-      $("guestRows").innerHTML = '<tr><td colspan="5">Créez votre première cérémonie.</td></tr>';
-      $("guestCount").textContent = "0"; $("checkedCount").textContent = "0";
-    }
-  } catch (e) { toast(humanError(e)); }
+  $("eventCount").textContent=events.length;
+  $("eventSelect").innerHTML='<option value="">'+(role==="agent"?'Choisir une cérémonie affectée':'Nouvelle cérémonie')+'</option>'+events.map(x=>`<option value="${x.id}">${esc(x.couple||"Cérémonie")} — ${esc(x.date||"")}${x._agent?' (Agent)':''}</option>`).join("");
+  const agentOnly=role==="agent";
+  ["eventForm","publishBtn","guestForm","agentForm"].forEach(id=>{const el=$(id);if(el)el.closest(".panel")?.classList.toggle("hidden",agentOnly)});
+  if(eventId&&events.some(x=>x.id===eventId))await selectEvent(eventId);else if(events.length)await selectEvent(events[0].id);else{eventId="";eventData=null;guests=[];renderGuests()}
 }
-function fillEvent(e) {
-  const f = $("eventForm");
-  ["couple","type","date","time","venue","message"].forEach(k => { if (f.elements[k]) f.elements[k].value = e[k] || ""; });
-  if (e.theme) { theme = e.theme; $("designColor").value = theme; }
-  if (e.coverText) $("coverText").value = e.coverText;
-  uploadedPhotos = Array.isArray(e.galleryImages) ? e.galleryImages : [];
-  renderPhotoPreview(); refreshPreview();
-}
-$("eventForm").onsubmit = async e => {
-  e.preventDefault(); if (!currentUser) return;
-  const f = e.currentTarget;
-  const payload = { ...Object.fromEntries(new FormData(f)), ownerId:currentUser.uid, updatedAt:serverTimestamp() };
-  try {
-    if (currentEventId) await updateDoc(doc(db,"events",currentEventId),payload);
-    else { const ref = await addDoc(collection(db,"events"),{...payload,createdAt:serverTimestamp(),published:false}); currentEventId = ref.id; }
-    currentEvent = {...currentEvent,...payload}; $("eventCount").textContent = "1";
-    refreshPreview(); toast("Cérémonie enregistrée.");
-  } catch (err) { toast(humanError(err)); }
-};
-function refreshPreview() {
-  const f = $("eventForm");
-  $("previewCouple").textContent = f.elements.couple.value || "Vos prénoms ici";
-  $("previewType").textContent = f.elements.type.value || "Votre célébration";
-  $("previewDate").textContent = `${f.elements.date.value || "Date à définir"} · ${f.elements.time.value || "Heure à définir"}`;
-  $("previewVenue").textContent = f.elements.venue.value || "Lieu à préciser";
-  $("previewMessage").textContent = f.elements.message.value;
-  $("previewCover").textContent = $("coverText").value || "Vous êtes cordialement invités";
-  $("invitationPreview").className = `invitation-card theme-${theme}`;
-  let img = $("previewMainPhoto");
-  if (!img) { img = document.createElement("img"); img.id = "previewMainPhoto"; img.className = "cne-cover-photo"; $("invitationPreview").insertBefore(img,$("previewCouple")); }
-  const first = selectedFiles[0] ? URL.createObjectURL(selectedFiles[0]) : (uploadedPhotos[0]?.url || "");
-  if (first) { img.src = first; img.classList.remove("hidden"); } else img.classList.add("hidden");
-}
-$("refreshPreview").onclick = refreshPreview;
-document.querySelectorAll(".template").forEach(b => b.onclick = () => {
-  document.querySelectorAll(".template").forEach(x=>x.classList.remove("selected")); b.classList.add("selected"); theme=b.dataset.theme; $("designColor").value=theme; refreshPreview();
-});
-document.querySelectorAll(".tab").forEach(b => b.onclick = () => {
-  document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
-  document.querySelectorAll(".tab-pane").forEach(x=>x.classList.add("hidden"));
-  b.classList.add("active"); $(b.dataset.tab).classList.remove("hidden");
-});
-$("designColor").onchange = e => { theme=e.target.value; refreshPreview(); };
-$("coverText").oninput = refreshPreview;
-$("applyAssist").onclick = () => {
-  const m=$("mood").value; theme=m.includes("Romance")?"burgundy":m.includes("royal")?"navy":"emerald";
-  $("designColor").value=theme; document.querySelectorAll(".template").forEach(x=>x.classList.toggle("selected",x.dataset.theme===theme)); refreshPreview(); toast("Composition appliquée. Vous pouvez la modifier.");
-};
-
-$("photoFiles").onchange = e => {
-  selectedFiles = [...e.target.files].filter(f=>f.type.startsWith("image/")).slice(0,12);
-  for (const f of selectedFiles) if (f.size > 8*1024*1024) { toast("Chaque photo doit faire 8 Mo maximum."); selectedFiles=selectedFiles.filter(x=>x!==f); }
-  renderPhotoPreview(); refreshPreview();
-  if (selectedFiles.length) toast(`${selectedFiles.length} photo(s) prête(s) à être téléversée(s) lors de la publication.`);
-};
-function renderPhotoPreview() {
-  const urls = [...uploadedPhotos.map(x=>x.url), ...selectedFiles.map(x=>URL.createObjectURL(x))];
-  $("photoPreview").innerHTML = urls.map(src=>`<img src="${esc(src)}" alt="Photo de cérémonie">`).join("");
-}
-async function uploadToCloudinary(file) {
-  const form = new FormData(); form.append("file",file); form.append("upload_preset",CLOUDINARY_UPLOAD_PRESET); form.append("folder","cne-ceremonies");
-  const response = await fetch(CLOUDINARY_UPLOAD_URL,{method:"POST",body:form});
-  const data = await response.json();
-  if (!response.ok || !data.secure_url) throw new Error(data.error?.message || "Échec du téléversement Cloudinary.");
-  return {url:data.secure_url,publicId:data.public_id,width:data.width,height:data.height,format:data.format};
-}
-async function uploadSelectedPhotos() {
-  if (!selectedFiles.length) return uploadedPhotos;
-  const results = [...uploadedPhotos];
-  for (let i=0;i<selectedFiles.length;i++) {
-    $("publishStatus").textContent = `Téléversement des photos : ${i+1}/${selectedFiles.length}…`;
-    results.push(await uploadToCloudinary(selectedFiles[i]));
-  }
-  uploadedPhotos = results; selectedFiles=[]; $("photoFiles").value=""; renderPhotoPreview();
-  return results;
-}
-
-$("publishBtn").onclick = async () => {
-  if (!currentUser || !currentEventId) { $("publishStatus").textContent="Connectez-vous et enregistrez d'abord votre cérémonie."; return; }
-  const button=$("publishBtn"); button.disabled=true;
-  try {
-    const photos = await uploadSelectedPhotos();
-    const f=$("eventForm");
-    const publicData = {
-      eventId:currentEventId, ownerId:currentUser.uid,
-      couple:f.elements.couple.value, type:f.elements.type.value,
-      date:f.elements.date.value, time:f.elements.time.value,
-      venue:f.elements.venue.value, message:f.elements.message.value,
-      theme, coverText:$("coverText").value||"", coverImageUrl:photos[0]?.url||"",
-      galleryImages:photos.map(p=>({url:p.url,publicId:p.publicId})),
-      published:true, updatedAt:serverTimestamp()
-    };
-    await setDoc(doc(db,"publicEvents",currentEventId),publicData);
-    await updateDoc(doc(db,"events",currentEventId),{published:true,theme,coverText:publicData.coverText,coverImageUrl:publicData.coverImageUrl,galleryImages:publicData.galleryImages,publishedAt:serverTimestamp()});
-    currentEvent={...currentEvent,...publicData};
-    $("publishStatus").textContent="Cérémonie publiée. Vous pouvez maintenant créer les invitations individuelles.";
-    toast("Invitation publiée avec ses photos.");
-  } catch(e) { $("publishStatus").textContent=humanError(e); }
-  finally { button.disabled=false; }
-};
-
-$("guestForm").onsubmit = async e => {
-  e.preventDefault(); if (!currentUser||!currentEventId) { toast("Enregistrez d'abord votre cérémonie."); return; }
-  const f=e.currentTarget; const name=f.elements.name.value.trim(); const phone=f.elements.phone.value.trim();
-  const companions=Math.max(0,Math.min(10,Number(f.elements.companions.value)||0));
-  const reference="CNE-"+crypto.randomUUID().replace(/-/g,"").slice(0,8).toUpperCase();
-  try {
-    const ref=doc(collection(db,"invitations"));
-    const privateData={ownerId:currentUser.uid,eventId:currentEventId,name,phone,companions,reference,status:"pending",createdAt:serverTimestamp()};
-    await setDoc(ref,privateData);
-    // Public document contains no phone number or owner account identifier.
-    await setDoc(doc(db,"publicInvitations",ref.id),{eventId:currentEventId,name,companions,reference,published:true});
-    f.reset(); await loadGuests();
-    const link=makeGuestLink(currentEventId,ref.id);
-    toast("Invitation individuelle créée.");
-    const wa=phone ? `https://wa.me/${phone.replace(/\D/g,"")}?text=${encodeURIComponent(`Bonjour ${name}, voici votre invitation à ${currentEvent?.couple||"notre cérémonie"} : ${link}`)}` : "";
-    if (wa) { if (confirm("Ouvrir WhatsApp pour envoyer l'invitation à cet invité ?")) window.open(wa,"_blank","noopener"); }
-    else if (navigator.share) { try { await navigator.share({title:"Invitation CNE",text:`Invitation de ${currentEvent?.couple||"la cérémonie"}`,url:link}); } catch {} }
-  } catch(err) { toast(humanError(err)); }
-};
-function makeGuestLink(eventId,guestId) { return `${location.origin}${location.pathname}?event=${encodeURIComponent(eventId)}&guest=${encodeURIComponent(guestId)}`; }
-async function copyText(value) { try { await navigator.clipboard.writeText(value); toast("Lien individuel copié."); } catch { prompt("Copiez ce lien :",value); } }
-async function loadGuests() {
-  if (!currentEventId||!currentUser) return;
-  const snap=await getDocs(query(collection(db,"invitations"),where("eventId","==",currentEventId),where("ownerId","==",currentUser.uid)));
-  $("guestCount").textContent=snap.size;
-  $("checkedCount").textContent=snap.docs.filter(d=>d.data().status==="checked_in").length;
-  $("guestRows").innerHTML=snap.docs.map(d=>{
-    const x=d.data(); const status=x.status==="checked_in"?"Entrée validée":x.status==="denied"?"Accès refusé":"En attente";
-    return `<tr><td>${esc(x.name)}</td><td>${esc(x.reference)}</td><td>${1+(x.companions||0)}</td><td>${status}</td><td><button class="link-button" data-copy="${d.id}">Copier le lien</button><button class="link-button" data-qr="${d.id}">Afficher QR</button><button class="link-button" data-check="${d.id}" ${x.status!=="pending"?"disabled":""}>Valider entrée</button><button class="link-button" data-deny="${d.id}" ${x.status!=="pending"?"disabled":""}>Refuser accès</button></td></tr>`;
-  }).join("")||'<tr><td colspan="5">Aucun invité pour le moment.</td></tr>';
-  document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>copyText(makeGuestLink(currentEventId,b.dataset.copy)));
-  document.querySelectorAll("[data-qr]").forEach(b=>b.onclick=()=>{
-    const link=makeGuestLink(currentEventId,b.dataset.qr); const box=document.createElement("div"); box.className="qr-modal";
-    box.innerHTML='<div class="qr-modal-card"><button class="qr-close">Fermer</button><h3>QR Code individuel</h3><div class="qr-image"></div><p>Présentez ce code à la réception.</p></div>';
-    $("toast").after(box); if(window.QRCode) new QRCode(box.querySelector(".qr-image"),{text:link,width:190,height:190});
-    box.querySelector(".qr-close").onclick=()=>box.remove();
-  });
-  document.querySelectorAll("[data-check]").forEach(b=>b.onclick=()=>checkIn(b.dataset.check));
-  document.querySelectorAll("[data-deny]").forEach(b=>b.onclick=()=>denyEntry(b.dataset.deny));
-}
-async function updateGuestStatus(id,status) {
-  await runTransaction(db,async tx=>{
-    const ref=doc(db,"invitations",id); const snap=await tx.get(ref);
-    if(!snap.exists()) throw Error("Invitation introuvable.");
-    const data=snap.data();
-    if(data.ownerId!==currentUser.uid) throw Error("Cette invitation ne vous appartient pas.");
-    if(data.status!=="pending") throw Error("Cette invitation a déjà été traitée.");
-    tx.update(ref,status==="checked_in"?{status,checkedInAt:serverTimestamp()}:{status,deniedAt:serverTimestamp()});
-  });
-}
-async function checkIn(id) { try { await updateGuestStatus(id,"checked_in"); toast("Entrée validée."); await loadGuests(); } catch(e) { toast(e.message||humanError(e)); } }
-async function denyEntry(id) { if(!confirm("Confirmer le refus d'accès pour cette invitation ?")) return; try { await updateGuestStatus(id,"denied"); toast("Accès refusé et enregistré."); await loadGuests(); } catch(e) { toast(e.message||humanError(e)); } }
-
-async function loadPublicInvite() {
-  const params=new URLSearchParams(location.search); const eventId=params.get("event"); const guestId=params.get("guest");
-  if(!eventId) return;
-  document.body.classList.add("cne-public-mode");
-  $("public-invite").classList.remove("hidden");
-  $("public-invite").scrollIntoView({behavior:"instant",block:"start"});
-  try {
-    const eventSnap=await getDoc(doc(db,"publicEvents",eventId));
-    if(!eventSnap.exists()||!eventSnap.data().published) throw Error("Cette invitation n'est pas disponible.");
-    const d=eventSnap.data(); let guest=null;
-    if(guestId) {
-      const guestSnap=await getDoc(doc(db,"publicInvitations",guestId));
-      if(!guestSnap.exists()||!guestSnap.data().published||guestSnap.data().eventId!==eventId) throw Error("Invitation individuelle introuvable ou invalide.");
-      guest=guestSnap.data();
-    }
-    const cover=safeImage(d.coverImageUrl);
-    const gallery=Array.isArray(d.galleryImages)?d.galleryImages.map(x=>safeImage(x.url)).filter(Boolean):[];
-    $("publicCard").innerHTML=`<div class="inv-top">✧ CÉRÉMONIE ✧</div><p>${esc(d.coverText||"Vous êtes cordialement invités")}</p>${cover?`<img class="cne-public-cover" src="${esc(cover)}" alt="Photo des mariés">`:""}<h2>${esc(d.couple)}</h2><div class="preview-rule">✦ ✧ ✦</div><p>${esc(d.type)}</p><p>${esc(d.date)} · ${esc(d.time)}</p><p>${esc(d.venue)}</p><p>${esc(d.message||"Nous serions honorés de votre présence.")}</p>${gallery.length>1?`<div class="cne-public-gallery">${gallery.slice(1,8).map(src=>`<img src="${esc(src)}" alt="Photo de cérémonie">`).join("")}</div>`:""}${guest?`<div class="guest-personal"><strong>Invitation personnelle de</strong><h3>${esc(guest.name)}</h3><p>Places autorisées : ${1+(Number(guest.companions)||0)}</p><p>Référence : ${esc(guest.reference)}</p></div>`:""}<div id="guestQr" class="qr-placeholder"></div><small>Invitation numérique CNE</small>`;
-    $("publicCard").className=`invitation-card theme-${d.theme||"emerald"}`;
-    if(guestId&&window.QRCode) new QRCode($("guestQr"),{text:location.href,width:110,height:110});
-    if(guest) { $("rsvpForm").elements.guestName.value=guest.name; $("rsvpForm").elements.guestName.readOnly=true; }
-    $("rsvpForm").onsubmit=async e=>{
-      e.preventDefault(); const f=e.currentTarget;
-      try {
-        await addDoc(collection(db,"rsvps"),{invitationId:guestId||"",eventId,guestName:f.elements.guestName.value.trim(),attendance:f.elements.attendance.value,createdAt:serverTimestamp()});
-        $("rsvpStatus").textContent="Merci, votre réponse a été enregistrée."; f.querySelector("button[type=submit],button").disabled=true;
-      } catch(err) { $("rsvpStatus").textContent=humanError(err); }
-    };
-  } catch(e) { $("publicCard").textContent=e.message||humanError(e); }
-}
-loadPublicInvite();
+$("eventSelect").onchange=async e=>{if(e.target.value)await selectEvent(e.target.value);else{eventId="";eventData=null;$("eventForm").reset();renderGuests()}};
+async function selectEvent(id){const x=events.find(e=>e.id===id);if(!x)return;eventId=id;eventData=x;$("eventSelect").value=id;const f=$("eventForm");["couple","type","date","time","venue","message"].forEach(k=>f.elements[k].value=x[k]||"");$("designColor").value=x.theme||"emerald";$("coverText").value=x.coverText||"Vous êtes cordialement invités";photos=x.galleryImages||[];renderPhotos();renderPreview();if(!x._agent && role!=="agent")await loadGuests();else{guests=[];renderGuests()}if(role!=="agent")await loadAgents();else $("agentRows").textContent="Mode agent : accès limité au contrôle des invitations."}
+$("eventForm").onsubmit=async e=>{e.preventDefault();if(!user)return;const f=e.currentTarget,p={...Object.fromEntries(new FormData(f)),ownerId:user.uid,theme:$("designColor").value,coverText:$("coverText").value,galleryImages:photos,updatedAt:serverTimestamp()};try{if(eventId)await updateDoc(doc(db,"events",eventId),p);else{const r=await addDoc(collection(db,"events"),{...p,createdAt:serverTimestamp(),published:false});eventId=r.id}await loadEvents();await selectEvent(eventId);say("Cérémonie enregistrée.")}catch(x){say(err(x))}};
+function renderPreview(){if(!eventData)return;const f=$("eventForm");$("invitationPreview").className=`invite theme-${$("designColor").value}`;$("invitationPreview").innerHTML=`<p>${esc($("coverText").value)}</p><h2>${esc(f.elements.couple.value||"Vos prénoms")}</h2><p>${esc(f.elements.type.value)} · ${esc(f.elements.date.value)} · ${esc(f.elements.time.value)}</p><p>${esc(f.elements.venue.value)}</p><p>${esc(f.elements.message.value)}</p>${photos.map(p=>`<img src="${esc(p.url)}" alt="Photo">`).join("")}` }
+$("designColor").onchange=renderPreview;$("coverText").oninput=renderPreview;
+$("photoFiles").onchange=async e=>{const fs=[...e.target.files].filter(f=>f.type.startsWith("image/")&&f.size<=8*1024*1024).slice(0,12);if(fs.length!==e.target.files.length)say("Photos limitées à 12 fichiers de 8 Mo maximum.");for(const file of fs){const fd=new FormData();fd.append("file",file);fd.append("upload_preset",CLOUDINARY_UPLOAD_PRESET);fd.append("folder","cne-ceremonies");try{const r=await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`,{method:"POST",body:fd});const d=await r.json();if(!r.ok)throw Error(d.error?.message);photos.push({url:d.secure_url,publicId:d.public_id})}catch(x){say("Envoi photo : "+x.message)}}renderPhotos();renderPreview()};
+function renderPhotos(){$("photoPreview").innerHTML=photos.map(p=>`<img src="${esc(p.url)}" alt="Photo">`).join("")}
+$("publishBtn").onclick=async()=>{if(!eventId){say("Enregistrez d'abord la cérémonie.");return}try{const f=$("eventForm"),d={eventId,ownerId:user.uid,couple:f.elements.couple.value,type:f.elements.type.value,date:f.elements.date.value,time:f.elements.time.value,venue:f.elements.venue.value,message:f.elements.message.value,theme:$("designColor").value,coverText:$("coverText").value,galleryImages:photos,coverImageUrl:photos[0]?.url||"",published:true,updatedAt:serverTimestamp()};await setDoc(doc(db,"publicEvents",eventId),d);await updateDoc(doc(db,"events",eventId),{published:true,theme:d.theme,coverText:d.coverText,galleryImages:photos,coverImageUrl:d.coverImageUrl});$("publishStatus").textContent="Invitation publiée.";say("Publication réussie.")}catch(x){$("publishStatus").textContent=err(x)}};
+$("guestForm").onsubmit=async e=>{e.preventDefault();if(!eventId){say("Sélectionnez une cérémonie.");return}const f=e.currentTarget,ref=doc(collection(db,"invitations")),data={ownerId:user.uid,eventId,name:f.elements.name.value.trim(),phone:f.elements.phone.value.trim(),companions:Number(f.elements.companions.value)||0,reference:"CNE-"+crypto.randomUUID().slice(0,8).toUpperCase(),status:"pending",createdAt:serverTimestamp()};try{await setDoc(ref,data);await setDoc(doc(db,"publicInvitations",ref.id),{eventId,name:data.name,companions:data.companions,reference:data.reference,published:true});f.reset();await loadGuests();const url=guestLink(ref.id);const msg=`Bonjour ${data.name}, voici votre invitation : ${url}`;if(data.phone&&confirm("Ouvrir WhatsApp ?"))window.open(`https://wa.me/${data.phone.replace(/\D/g,"")}?text=${encodeURIComponent(msg)}`,"_blank","noopener");else await navigator.clipboard?.writeText(url);say("Invitation créée.")}catch(x){say(err(x))}};
+function guestLink(id){return `${location.origin}${location.pathname}?event=${encodeURIComponent(eventId)}&guest=${encodeURIComponent(id)}`}
+async function loadGuests(){if(!eventId||role==="agent")return;const s=await getDocs(query(collection(db,"invitations"),where("eventId","==",eventId),where("ownerId","==",user.uid)));guests=s.docs.map(d=>({id:d.id,...d.data()}));renderGuests()}
+function renderGuests(){$("guestCount").textContent=guests.length;$("checkedCount").textContent=guests.filter(g=>g.status==="checked_in").length;$("guestRows").innerHTML=guests.map(g=>`<tr><td>${esc(g.name)}</td><td>${esc(g.reference)}</td><td>${1+(g.companions||0)}</td><td>${g.status}</td><td><button data-copy="${g.id}">Lien</button> <button data-qr="${g.id}">QR</button> <button data-validate="${g.id}">Valider</button> <button data-deny="${g.id}">Refuser</button></td></tr>`).join("")||'<tr><td colspan="5">Aucun invité.</td></tr>';$("guestRows").querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>navigator.clipboard.writeText(guestLink(b.dataset.copy)));$("guestRows").querySelectorAll("[data-qr]").forEach(b=>b.onclick=()=>{const w=window.open("","_blank");w.document.write("<h2>QR invitation CNE</h2><div id='q'></div>");new w.QRCode(w.document.getElementById("q"),{text:guestLink(b.dataset.qr),width:240,height:240})});$("guestRows").querySelectorAll("[data-validate]").forEach(b=>b.onclick=()=>processInvite(b.dataset.validate,"checked_in","Validation organisateur"));$("guestRows").querySelectorAll("[data-deny]").forEach(b=>b.onclick=()=>{const reason=prompt("Motif du refus :");if(reason)processInvite(b.dataset.deny,"denied",reason)})}
+async function processInvite(id,status,reason){try{await runTransaction(db,async tx=>{const ref=doc(db,"invitations",id),s=await tx.get(ref);if(!s.exists()||s.data().status!=="pending")throw Error("Invitation déjà traitée ou introuvable.");tx.update(ref,{status,processedAt:serverTimestamp(),processedBy:user.uid,denialReason:status==="denied"?reason:""});const log=doc(collection(db,"checkInLogs"));tx.set(log,{eventId,invitationId:id,agentUid:user.uid,agentName:user.displayName||user.email,action:status,reason,createdAt:serverTimestamp()})});say(status==="checked_in"?"Entrée validée":"Accès refusé");await loadGuests()}catch(x){say(err(x))}}
+$("agentForm").onsubmit=async e=>{e.preventDefault();if(!eventId)return;const f=e.currentTarget,uid=f.elements.uid.value.trim();try{const u=await getDoc(doc(db,"users",uid));if(!u.exists())throw Error("Cet agent doit d'abord créer son compte CNE.");await setDoc(doc(db,"eventAgents",`${eventId}_${uid}`),{eventId,ownerId:user.uid,agentUid:uid,agentName:f.elements.name.value.trim(),active:true,createdAt:serverTimestamp()});f.reset();await loadAgents();say("Agent affecté.")}catch(x){say(err(x))}};
+async function loadAgents(){if(!eventId||role==="agent")return;try{const s=await getDocs(query(collection(db,"eventAgents"),where("eventId","==",eventId),where("ownerId","==",user.uid)));$("agentRows").innerHTML=s.docs.map(d=>`<p>${esc(d.data().agentName)} — ${esc(d.data().agentUid)} <button data-remove="${d.id}">Retirer</button></p>`).join("")||"Aucun agent affecté."; $("agentRows").querySelectorAll("[data-remove]").forEach(b=>b.onclick=async()=>{await updateDoc(doc(db,"eventAgents",b.dataset.remove),{active:false});await loadAgents()})}catch(x){$("agentRows").textContent=err(x)}}
+async function resolveScan(raw){let id=raw.trim();try{const u=new URL(id);id=new URLSearchParams(u.search).get("guest")||id}catch{}if(id.includes("CNE-")){const g=guests.find(x=>x.reference===id);if(g)id=g.id}try{const s=await getDoc(doc(db,"invitations",id));if(!s.exists()){say("Invitation introuvable.");return}const d=s.data();if(d.ownerId!==user.uid){const a=await getDoc(doc(db,"eventAgents",`${d.eventId}_${user.uid}`));if(!a.exists()||!a.data().active)throw Error("Agent non autorisé pour cet événement.")}if(d.status!=="pending")throw Error("Invitation déjà utilisée ou refusée.");const reason="Contrôle QR";await runTransaction(db,async tx=>{const ref=doc(db,"invitations",id),fresh=await tx.get(ref);if(!fresh.exists()||fresh.data().status!=="pending")throw Error("Invitation déjà traitée.");tx.update(ref,{status:"checked_in",processedAt:serverTimestamp(),processedBy:user.uid});tx.set(doc(collection(db,"checkInLogs")),{eventId:d.eventId,invitationId:id,agentUid:user.uid,agentName:user.displayName||user.email,action:"checked_in",reason,createdAt:serverTimestamp()})});$("scanStatus").textContent=`Entrée validée : ${d.name}`;if(d.eventId===eventId)await loadGuests()}catch(x){$("scanStatus").textContent=err(x)}}
+$("manualCheck").onclick=()=>resolveScan($("manualScan").value);
+$("startScan").onclick=async()=>{try{if(!window.Html5Qrcode)throw Error("Scanner non chargé. Essayez HTTPS et rechargez.");scanner=new Html5Qrcode("qr-reader");await scanner.start({facingMode:"environment"},{fps:10,qrbox:{width:230,height:230}},txt=>{scanner.stop();resolveScan(txt)},()=>{})}catch(x){$("scanStatus").textContent=x.message}};
+$("stopScan").onclick=async()=>{if(scanner){try{await scanner.stop()}catch{}scanner=null}};
+$("exportPdf").onclick=async()=>{if(!eventId||!window.jspdf){say("Rapport indisponible.");return}const pdf=new window.jspdf.jsPDF();pdf.text("CNE — Rapport de cérémonie",15,18);pdf.text(`Cérémonie : ${eventData?.couple||""}`,15,30);pdf.text(`Date : ${eventData?.date||""}`,15,40);pdf.text(`Invitations : ${guests.length}`,15,50);pdf.text(`Entrées validées : ${guests.filter(x=>x.status==="checked_in").length}`,15,60);pdf.text(`Accès refusés : ${guests.filter(x=>x.status==="denied").length}`,15,70);let y=85;guests.forEach(g=>{if(y>275){pdf.addPage();y=20}pdf.text(`${g.name} | ${g.reference} | ${g.status}`,15,y);y+=8});pdf.save(`CNE-rapport-${eventId}.pdf`)};
+async function loadAdminDashboard(){try{const [us,ev,logs]=await Promise.all([getDocs(collection(db,"users")),getDocs(collection(db,"events")),getDocs(collection(db,"checkInLogs"))]);const owners=us.docs.filter(d=>d.data().role==="owner").length;const published=ev.docs.filter(d=>d.data().published===true).length;$("adminStats").innerHTML=`<div class="stats"><div><b>${us.size}</b><small>Comptes enregistrés</small></div><div><b>${owners}</b><small>Organisateurs</small></div><div><b>${ev.size}</b><small>Cérémonies</small></div><div><b>${published}</b><small>Cérémonies publiées</small></div><div><b>${logs.size}</b><small>Contrôles journalisés</small></div></div><div class="scroll"><table><thead><tr><th>Cérémonie</th><th>Propriétaire UID</th><th>Date</th><th>Publication</th></tr></thead><tbody>${ev.docs.map(d=>{const x=d.data();return `<tr><td>${esc(x.couple||'—')}</td><td>${esc(x.ownerId||'')}</td><td>${esc(x.date||'')}</td><td>${x.published?'Publiée':'Brouillon'}</td></tr>`}).join('')}</tbody></table></div>`}catch(e){$("adminStats").textContent=err(e)}}
+async function publicInvite(){const p=new URLSearchParams(location.search),eid=p.get("event"),gid=p.get("guest");if(!eid)return;document.querySelector("header").classList.add("hidden");document.querySelector(".hero").classList.add("hidden");$("features").classList.add("hidden");$("workspace").classList.add("hidden");$("public-invite").classList.remove("hidden");try{const s=await getDoc(doc(db,"publicEvents",eid));if(!s.exists()||!s.data().published)throw Error("Invitation indisponible.");const d=s.data();let g=null;if(gid){const gs=await getDoc(doc(db,"publicInvitations",gid));if(!gs.exists()||gs.data().eventId!==eid)throw Error("Invitation individuelle introuvable.");g=gs.data()}$("publicCard").innerHTML=`<p>${esc(d.coverText)}</p><h1>${esc(d.couple)}</h1><p>${esc(d.type)} — ${esc(d.date)} — ${esc(d.time)}</p><p>${esc(d.venue)}</p><p>${esc(d.message)}</p>${d.coverImageUrl?`<img src="${esc(d.coverImageUrl)}" alt="Cérémonie">`:""}${g?`<h3>Invitation personnelle : ${esc(g.name)}</h3><p>Places : ${1+g.companions}</p>`:""}`;if(g){$("rsvpForm").elements.guestName.value=g.name;$("rsvpForm").elements.guestName.readOnly=true}$("rsvpForm").onsubmit=async e=>{e.preventDefault();const f=e.currentTarget;try{await addDoc(collection(db,"rsvps"),{eventId:eid,invitationId:gid||"",guestName:f.elements.guestName.value.trim(),attendance:f.elements.attendance.value,createdAt:serverTimestamp()});$("rsvpStatus").textContent="Merci, réponse enregistrée."}catch(x){$("rsvpStatus").textContent=err(x)}}}catch(x){$("publicCard").textContent=x.message}}
+publicInvite();
