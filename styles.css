@@ -17,3 +17,11 @@
 #workspace input,#workspace select,#workspace textarea{min-width:0;max-width:100%}
 #qrDisplay{display:flex;justify-content:center;padding:12px}#qrDisplay img{max-width:100%;height:auto}
 @media(max-width:700px){.admin-top{align-items:flex-start;flex-direction:column}.admin-top>div{display:flex;flex-wrap:wrap}.admin-heading{padding:20px 16px 4px}.admin-menu{padding:10px 12px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stats div{min-width:0;padding:12px}.stats b{font-size:24px}#workspace .grid{grid-template-columns:minmax(0,1fr)}#workspace .wide{grid-column:1}#workspace .bar{gap:10px;flex-wrap:wrap}#workspace .panel{margin:10px 0;padding:14px}.actions button{max-width:100%}header{flex-wrap:wrap}header>div{display:flex;gap:6px}header button{padding:8px 10px;font-size:12px}}
+
+/* Éditeur photo mixte : photo entière ou cadrage personnalisé */
+.photo-editor{display:flex;flex-direction:column;gap:7px;padding:8px;border:1px solid #ded7c5;border-radius:9px;background:#fff;min-width:0}
+.photo-editor img{max-height:none!important;border-radius:6px}
+.photo-editor label{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:bold;color:#214333}
+.photo-editor select{width:100%;padding:8px;font-size:12px}
+.invite img{height:auto;max-height:none}
+.public-gallery-photo{display:block;height:auto;max-height:none;margin:14px auto;border-radius:10px}
