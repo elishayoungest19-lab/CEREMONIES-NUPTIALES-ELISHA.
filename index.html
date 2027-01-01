@@ -10,21 +10,36 @@
 <script type="module" src="app.js"></script>
 </head>
 <body>
-<header id="publicHeader"><a class="brand brand-logo" href="#" id="brandHome"><img src="elyoung-nuptia-logo.png" alt="Logo ELYOUNG NUPTIA"><span>ELYOUNG NUPTIA<small>CÉRÉMONIES & INVITATIONS</small></span></a><nav><a href="#features">Fonctions</a><a href="#administration" id="adminNav">Administration</a></nav><div><button id="loginOpen">Connexion</button> <button class="gold" id="signupOpen">Créer un compte</button></div></header>
+<header id="publicHeader">
+<a class="brand brand-logo" href="#" id="brandHome"><img src="elyoung-nuptia-logo.png" alt="Logo ELYOUNG NUPTIA"><span>ELYOUNG NUPTIA<small>CÉRÉMONIES & INVITATIONS</small></span></a>
+<nav aria-label="Navigation principale"><a href="#accueil" id="navHome">Accueil</a><a href="#connexion" id="navConnection">Connexion</a><a href="#apropos" id="navAbout">À propos</a></nav>
+</header>
 <main>
 <div id="publicView">
-<section class="hero"><p class="eyebrow">L'élégance de vos plus beaux moments</p><h1>Une invitation à votre image.<br><i>Un souvenir pour toujours.</i></h1><p>La solution élégante pour préparer vos cérémonies, inviter vos proches et accueillir vos invités avec un contrôle numérique par QR Code.</p><a class="hero-cta" href="#access-spaces">Découvrir les espaces</a></section>
-<section class="home-gallery" aria-label="Présentation des services ELYOUNG NUPTIA">
-<article class="gallery-card"><img src="photo-ceremonie-religieuse-qr.jpg" alt="Cérémonie religieuse africaine et invitation numérique QR"><div><span>Cérémonie religieuse</span><h2>Un moment sacré, une invitation mémorable</h2></div></article>
-<article class="gallery-card"><img src="photo-reception-controle-qr.jpg" alt="Panneau de réception avec QR Code pour le contrôle des invités"><div><span>Réception & accueil</span><h2>Un accueil organisé grâce au QR Code</h2></div></article>
-<article class="gallery-card"><img src="photo-accueil-africain-qr.jpg" alt="Famille africaine utilisant des téléphones pour les invitations QR"><div><span>Accueil des invités</span><h2>Une expérience moderne et chaleureuse</h2></div></article>
-<article class="gallery-card"><img src="photo-maries-traditionnel-africain.jpg" alt="Couple de mariés africains en tenue traditionnelle"><div><span>Vos plus beaux souvenirs</span><h2>Votre histoire, mise en valeur avec élégance</h2></div></article></section>
-<section id="access-spaces" class="access-section"><p class="eyebrow">ACCÈS PERSONNALISÉS</p><h2>Choisissez votre espace</h2><p class="access-intro">Chaque profil dispose de son propre accès, sans passer par l’administration générale.</p><div class="access-grid">
-<article class="access-card access-admin"><div class="access-icon">♙</div><h3>Administration générale</h3><p>Accès réservé à l’administrateur principal pour superviser l’ensemble de la plateforme.</p><button id="adminLogin" type="button">Accéder à l’administration</button></article>
-<article class="access-card access-organizer"><div class="access-icon">♧</div><h3>Espace organisateur</h3><p>Chaque organisateur gère ses cérémonies, invités, agents, invitations et rapports.</p><button id="organizerLogin" type="button">Connexion organisateur</button></article>
-<article class="access-card access-couple"><div class="access-icon">♡</div><h3>Espace couple / client</h3><p>Retrouvez votre invitation personnelle et les informations communiquées par votre organisateur.</p><button id="coupleAccess" type="button">Accéder à mon invitation</button></article>
-<article class="access-card access-guest"><div class="access-icon">▦</div><h3>Espace invité</h3><p>Ouvrez votre invitation ou utilisez le lien reçu pour consulter votre QR Code et les détails de la cérémonie.</p><button id="guestAccess" type="button">Consulter mon invitation QR</button></article></div></section>
-<section id="features" class="features"><article><h3>Plusieurs cérémonies</h3><p>Un espace organisateur pour gérer chaque événement.</p></article><article><h3>Invitations QR</h3><p>Liens individuels, RSVP et contrôle des entrées.</p></article><article><h3>Équipe d'accueil</h3><p>Affectation d'agents et historique des contrôles.</p></article></section>
+<section id="homePage" class="public-page">
+ <section class="hero"><p class="eyebrow">ELYOUNG NUPTIA</p><h1>L'élégance de célébrer,<br><i>le bonheur de partager.</i></h1><p>Chaque union raconte une histoire unique. Nous donnons à vos cérémonies une touche d'élégance grâce aux invitations numériques, à l'organisation et à un accueil moderne de vos invités.</p><p class="hero-signature">Vos plus beaux moments méritent l'exceptionnel.</p><button class="hero-cta" id="discoverSpaces" type="button">Découvrir nos espaces</button></section>
+ <section class="home-gallery" aria-label="Deux images de présentation ELYOUNG NUPTIA">
+  <article class="gallery-card"><img src="photo-ceremonie-religieuse-qr.jpg" alt="Cérémonie religieuse et invitation numérique"><div><span>Célébrer avec élégance</span></div></article>
+  <article class="gallery-card"><img src="photo-reception-controle-qr.jpg" alt="Espace de réception décoré pour une cérémonie"><div><span>Des instants inoubliables</span></div></article>
+ </section>
+</section>
+<section id="connectionPage" class="public-page hidden">
+ <div class="page-heading"><p class="eyebrow">ACCÈS PERSONNALISÉS</p><h1>Choisissez votre espace</h1><p>Chaque profil dispose d'un accès adapté à son rôle.</p></div>
+ <div class="access-grid access-three">
+  <article class="access-card access-organizer"><div class="access-icon">♧</div><h2>Compte organisateur</h2><p>Gérez vos cérémonies, invités, agents, invitations et rapports depuis votre espace privé.</p><button id="organizerLogin" type="button">Connexion organisateur</button></article>
+  <article class="access-card access-couple"><div class="access-icon">♡</div><h2>Couple / client</h2><p>Retrouvez les informations de votre cérémonie à partir du lien personnel transmis par votre organisateur.</p><button id="coupleAccess" type="button">Accéder à mon invitation</button></article>
+  <article class="access-card access-admin"><div class="access-icon">♙</div><h2>Administration générale</h2><p>Accès réservé à l'administrateur principal pour superviser la plateforme.</p><button id="adminLogin" type="button">Accéder à l'administration</button></article>
+ </div>
+ <p class="guest-note">Vous êtes invité(e) ? Ouvrez directement le lien personnel ou le QR Code reçu de votre organisateur.</p>
+</section>
+<section id="aboutPage" class="public-page hidden">
+ <div class="page-heading"><p class="eyebrow">NOTRE IDENTITÉ</p><h1>À propos de ELYOUNG NUPTIA</h1></div>
+ <div class="about-copy"><p><strong>ELYOUNG NUPTIA</strong> est une plateforme développée et dirigée par <strong>ELISHA YOUNGEST</strong>, dédiée à la modernisation et à l'organisation des cérémonies nuptiales.</p><p>Nous accompagnons les couples et les organisateurs dans la préparation des événements, la gestion des invitations numériques, le contrôle des accès par QR Code et le suivi des invités.</p><p>Notre engagement repose sur quatre valeurs fondamentales : <strong>Élégance – Organisation – Confidentialité – Innovation.</strong></p></div>
+ <section class="about-gallery" aria-label="Galerie ELYOUNG NUPTIA">
+  <img src="photo-accueil-africain-qr.jpg" alt="Accueil chaleureux des invités"><img src="photo-maries-traditionnel-africain.jpg" alt="Couple en tenue traditionnelle africaine">
+ </section>
+ <section class="contact-panel"><h2>Contact officiel — ELISHA YOUNGEST</h2><p>Échangeons au sujet de votre cérémonie.</p><div class="contact-actions"><a href="https://wa.me/243817447127" target="_blank" rel="noopener">WhatsApp : +243 817 447 127</a><a href="https://wa.me/243994565534" target="_blank" rel="noopener">WhatsApp : +243 994 565 534</a></div></section>
+</section>
 </div>
 <section id="adminView" class="hidden">
 <div class="admin-top"><a class="brand brand-logo" href="#" id="adminBrand"><img src="elyoung-nuptia-logo.png" alt="Logo ELYOUNG NUPTIA"><span>ELYOUNG NUPTIA<small>ESPACE DE GESTION</small></span></a><div><button id="backPublic">Retour au site public</button> <button id="adminLogout" class="gold hidden">Déconnexion</button></div></div>
@@ -50,7 +65,7 @@
 </div></section>
 </section>
 <section id="public-invite" class="hidden"><div id="publicCard" class="invite"></div><div class="panel narrow"><h2>Confirmer votre présence</h2><form id="rsvpForm"><input name="guestName" required placeholder="Votre nom"><select name="attendance"><option value="yes">Je serai présent(e)</option><option value="no">Je ne pourrai pas venir</option></select><button class="gold">Envoyer ma réponse</button></form><p id="rsvpStatus"></p></div></section>
-</main><footer id="publicFooter"><img class="footer-logo" src="elyoung-nuptia-logo.png" alt="Logo ELYOUNG NUPTIA"><div>ELYOUNG NUPTIA · CÉRÉMONIES & INVITATIONS</div></footer>
+</main><footer id="publicFooter"><img class="footer-logo" src="elyoung-nuptia-logo.png" alt="Logo ELYOUNG NUPTIA"><div>ELYOUNG NUPTIA · Élégance · Organisation · Confidentialité · Innovation</div></footer>
 <dialog id="accessDialog"><button id="closeAccess" class="close" type="button">×</button><p class="eyebrow">ACCÈS À VOTRE INVITATION</p><h2 id="accessTitle">Retrouver mon invitation</h2><p id="accessDescription">Collez ici le lien personnel transmis par l’organisateur.</p><form id="accessForm"><label>Lien de l’invitation<input name="inviteUrl" type="url" required placeholder="https://…?event=…&guest=…"></label><button class="green" type="submit">Ouvrir mon invitation</button></form><p id="accessStatus"></p></dialog>
 <dialog id="authDialog"><button id="closeDialog" class="close">×</button><h2 id="authTitle">Connexion</h2><form id="authForm"><label id="nameLabel">Nom complet<input name="name"></label><label>E-mail<input name="email" type="email" required></label><label>Mot de passe<input name="password" type="password" required minlength="8"></label><button class="green" id="authSubmit">Se connecter</button></form><button id="switchAuth">Créer un compte</button><p id="authStatus"></p></dialog><dialog id="qrDialog"><button id="closeQr" class="close">×</button><h2>Invitation QR ELYOUNG NUPTIA</h2><div id="qrDisplay"></div><p id="qrLinkText"></p><button id="copyQrLink" class="gold">Copier le lien</button></dialog><div id="toast"></div>
 </body></html>
