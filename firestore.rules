@@ -1,36 +1,133 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function signedIn() { return request.auth != null; }
-    function owns(data) { return signedIn() && data.ownerId == request.auth.uid; }
+    function signed() { return request.auth != null; }
+    function admin() { return signed() && request.auth.uid == 'EHKVJWMu8xWHS272Kgcor5oHMFu1'; }
+    function ownerEvent(eid) {
+      return signed() && exists(/databases/$(database)/documents/events/$(eid))
+        && get(/databases/$(database)/documents/events/$(eid)).data.ownerId == request.auth.uid;
+    }
+    function agentEvent(eid) {
+      return signed() && exists(/databases/$(database)/documents/eventAgents/$(eid + '_' + request.auth.uid))
+        && get(/databases/$(database)/documents/eventAgents/$(eid + '_' + request.auth.uid)).data.active == true;
+    }
+    function canManageEvent(eid) { return admin() || ownerEvent(eid); }
+
     match /users/{uid} {
-      allow create: if signedIn() && request.auth.uid == uid && request.resource.data.uid == uid && request.resource.data.role == 'owner';
-      allow read, update: if signedIn() && request.auth.uid == uid;
+      allow create: if signed() && request.auth.uid == uid
+        && request.resource.data.uid == uid && request.resource.data.role == 'owner';
+      allow get: if signed() && (request.auth.uid == uid || admin());
+      allow list: if admin();
+      allow update: if signed() && request.auth.uid == uid
+        && request.resource.data.role == resource.data.role
+        && request.resource.data.uid == resource.data.uid;
       allow delete: if false;
     }
-    match /events/{eventId} {
-      allow create: if signedIn() && request.resource.data.ownerId == request.auth.uid;
-      allow read, update: if owns(resource.data);
+
+    match /events/{eid} {
+      allow create: if signed() && request.resource.data.ownerId == request.auth.uid;
+      allow get: if admin() || ownerEvent(eid) || agentEvent(eid);
+      allow list: if admin() || (signed() && resource.data.ownerId == request.auth.uid);
+      allow update: if signed() && resource.data.ownerId == request.auth.uid
+        && request.resource.data.ownerId == resource.data.ownerId;
       allow delete: if false;
     }
-    match /publicEvents/{eventId} {
+
+    match /eventAgents/{aid} {
+      allow create: if signed()
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.agentUid is string
+        && request.resource.data.agentUid != request.auth.uid
+        && request.resource.data.eventId is string
+        && ownerEvent(request.resource.data.eventId)
+        && aid == request.resource.data.eventId + '_' + request.resource.data.agentUid
+        && request.resource.data.active == true;
+      allow get: if admin() || (signed() && (resource.data.ownerId == request.auth.uid || resource.data.agentUid == request.auth.uid));
+      allow list: if admin() || (signed() && (resource.data.ownerId == request.auth.uid || resource.data.agentUid == request.auth.uid));
+      allow update: if signed() && resource.data.ownerId == request.auth.uid
+        && request.resource.data.ownerId == resource.data.ownerId
+        && request.resource.data.agentUid == resource.data.agentUid
+        && request.resource.data.eventId == resource.data.eventId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['active'])
+        && request.resource.data.active == false;
+      allow delete: if false;
+    }
+
+    match /invitations/{iid} {
+      allow create: if signed() && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.eventId is string && ownerEvent(request.resource.data.eventId)
+        && request.resource.data.name is string && request.resource.data.name.size() > 1
+        && request.resource.data.phone is string
+        && request.resource.data.companions is int && request.resource.data.companions >= 0 && request.resource.data.companions <= 10
+        && request.resource.data.reference is string && request.resource.data.status == 'pending';
+      // Owner may list private invitations; agent may only get one invitation by ID for QR check.
+      allow get: if admin() || (signed() && (resource.data.ownerId == request.auth.uid || agentEvent(resource.data.eventId)));
+      allow list: if admin() || (signed() && resource.data.ownerId == request.auth.uid);
+      allow update: if signed() && resource.data.status == 'pending'
+        && (admin() || resource.data.ownerId == request.auth.uid || agentEvent(resource.data.eventId))
+        && request.resource.data.ownerId == resource.data.ownerId
+        && request.resource.data.eventId == resource.data.eventId
+        && request.resource.data.reference == resource.data.reference
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','processedAt','processedBy','denialReason'])
+        && request.resource.data.status in ['checked_in','denied']
+        && request.resource.data.processedBy == request.auth.uid
+        && (request.resource.data.status != 'denied' || (request.resource.data.denialReason is string && request.resource.data.denialReason.size() > 0));
+      allow delete: if false;
+    }
+
+    match /publicEvents/{eid} {
       allow get: if resource.data.published == true;
       allow list: if false;
-      allow create: if signedIn() && request.resource.data.ownerId == request.auth.uid && request.resource.data.eventId == eventId && request.resource.data.published == true;
-      allow update: if owns(resource.data) && request.resource.data.ownerId == resource.data.ownerId && request.resource.data.eventId == resource.data.eventId;
+      allow create: if signed() && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.eventId == eid && ownerEvent(eid)
+        && request.resource.data.published == true;
+      allow update: if signed() && resource.data.ownerId == request.auth.uid
+        && request.resource.data.ownerId == resource.data.ownerId
+        && request.resource.data.eventId == eid && ownerEvent(eid)
+        && request.resource.data.published == true;
       allow delete: if false;
     }
-    match /invitations/{invitationId} {
-      allow create: if signedIn() && request.resource.data.ownerId == request.auth.uid && request.resource.data.eventId is string && request.resource.data.name is string && request.resource.data.reference is string && request.resource.data.status == 'pending';
-      allow read: if owns(resource.data);
-      allow update: if owns(resource.data) && request.resource.data.ownerId == resource.data.ownerId && request.resource.data.eventId == resource.data.eventId && request.resource.data.reference == resource.data.reference && resource.data.status == 'pending' && request.resource.data.status == 'checked_in';
-      allow delete: if false;
-    }
-    match /rsvps/{rsvpId} {
-      allow create: if request.resource.data.eventId is string && request.resource.data.guestName is string && request.resource.data.guestName.size() > 1 && request.resource.data.attendance in ['yes', 'no'];
-      allow read: if signedIn() && exists(/databases/$(database)/documents/events/$(resource.data.eventId)) && get(/databases/$(database)/documents/events/$(resource.data.eventId)).data.ownerId == request.auth.uid;
+
+    match /publicInvitations/{iid} {
+      allow get: if resource.data.published == true;
+      allow list: if false;
+      allow create: if signed()
+        && request.resource.data.keys().hasOnly(['eventId','name','companions','reference','published'])
+        && request.resource.data.eventId is string && ownerEvent(request.resource.data.eventId)
+        && exists(/databases/$(database)/documents/invitations/$(iid))
+        && get(/databases/$(database)/documents/invitations/$(iid)).data.ownerId == request.auth.uid
+        && request.resource.data.name is string && request.resource.data.companions is int
+        && request.resource.data.reference is string && request.resource.data.published == true;
       allow update, delete: if false;
     }
+
+    match /rsvps/{rid} {
+      allow create: if request.resource.data.keys().hasOnly(['invitationId','eventId','guestName','attendance','createdAt'])
+        && request.resource.data.eventId is string && request.resource.data.guestName is string
+        && request.resource.data.guestName.size() > 1 && request.resource.data.attendance in ['yes','no']
+        && exists(/databases/$(database)/documents/publicEvents/$(request.resource.data.eventId))
+        && get(/databases/$(database)/documents/publicEvents/$(request.resource.data.eventId)).data.published == true
+        && request.resource.data.invitationId is string && request.resource.data.invitationId.size() > 0
+        && exists(/databases/$(database)/documents/publicInvitations/$(request.resource.data.invitationId))
+        && get(/databases/$(database)/documents/publicInvitations/$(request.resource.data.invitationId)).data.published == true
+        && get(/databases/$(database)/documents/publicInvitations/$(request.resource.data.invitationId)).data.eventId == request.resource.data.eventId
+        && get(/databases/$(database)/documents/publicInvitations/$(request.resource.data.invitationId)).data.name == request.resource.data.guestName;
+      allow get, list: if admin() || (signed() && ownerEvent(resource.data.eventId));
+      allow update, delete: if false;
+    }
+
+    match /checkInLogs/{lid} {
+      allow create: if signed()
+        && request.resource.data.keys().hasOnly(['eventId','invitationId','agentUid','agentName','action','reason','createdAt'])
+        && request.resource.data.eventId is string && request.resource.data.invitationId is string
+        && request.resource.data.agentUid == request.auth.uid
+        && request.resource.data.action in ['checked_in','denied']
+        && request.resource.data.reason is string
+        && (admin() || ownerEvent(request.resource.data.eventId) || agentEvent(request.resource.data.eventId));
+      allow get, list: if admin() || (signed() && ownerEvent(resource.data.eventId));
+      allow update, delete: if false;
+    }
+
     match /{document=**} { allow read, write: if false; }
   }
 }
