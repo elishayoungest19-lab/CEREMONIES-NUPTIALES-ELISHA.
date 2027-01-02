@@ -57,11 +57,25 @@
 <label class="wide">Photos (Cloudinary, 8 Mo maximum chacune)<input id="photoFiles" type="file" accept="image/*" multiple></label><div id="photoPreview" class="photos wide"></div>
 <div class="wide actions"><button class="green" type="submit">Enregistrer la cérémonie</button><button type="button" id="publishBtn" class="gold">Publier l'invitation</button><span id="publishStatus"></span></div>
 </form><div id="invitationPreview" class="invite"></div></div>
-<div class="panel" id="guests"><h2>Invités et invitations</h2><form id="guestForm" class="grid"><label>Nom complet<input name="name" required></label><label>Téléphone WhatsApp<input name="phone" placeholder="+243…"></label><label>Accompagnateurs<input name="companions" type="number" min="0" max="10" value="0"></label><button class="green">Créer invitation</button></form><div class="scroll"><table><thead><tr><th>Invité</th><th>Référence</th><th>Places</th><th>Statut</th><th>Actions</th></tr></thead><tbody id="guestRows"></tbody></table></div></div>
-<div class="panel" id="agents"><h2>Agents de cette cérémonie</h2><p class="hint">L’agent doit d’abord créer son compte CNE. Saisissez ensuite son UID Firebase pour lui donner accès à cette cérémonie.</p><form id="agentForm" class="grid"><label>UID Firebase de l’agent<input name="uid" required></label><label>Nom de l’agent<input name="name" required></label><button class="green">Affecter l’agent</button></form><div id="agentRows"></div></div>
+<div class="panel" id="guests"><h2>Invités et invitations</h2><form id="guestForm" class="grid"><label>Nom complet<input name="name" required></label><label>Téléphone WhatsApp<input name="phone" placeholder="+243…"></label><label>Accompagnateurs<input name="companions" type="number" min="0" max="10" value="0"></label><label>Catégorie<select name="category"><option value="STANDARD">STANDARD</option><option value="VIP">VIP</option></select></label><button class="green">Créer invitation</button></form><div id="invitationStats" class="invitation-stats"></div><div class="scroll"><table><thead><tr><th>Invité</th><th>Référence</th><th>Catégorie</th><th>Places</th><th>Statut</th><th>Actions</th></tr></thead><tbody id="guestRows"></tbody></table></div></div>
+<div class="panel" id="agents"><h2>Agents de cette cérémonie</h2><p class="hint">Saisissez le nom et l’adresse e-mail de l’agent. Il recevra une affectation dès qu’il crée son compte avec cette adresse. Son UID sera associé automatiquement.</p><form id="agentForm" class="grid"><label>Nom complet de l’agent<input name="name" required></label><label>E-mail du compte agent<input name="email" type="email" required></label><label>Téléphone (facultatif)<input name="phone" type="tel"></label><button class="green">Inviter cet agent</button></form><div id="agentRows"></div></div>
 <div class="panel" id="scanner"><h2>Accueil et contrôle QR</h2><p class="hint">Ouvrez le scanner sur le téléphone de l’agent connecté.</p><button id="startScan" class="green">Démarrer le scanner</button><button id="stopScan">Arrêter</button><div id="qr-reader"></div><label>Ou coller le lien / identifiant d’invitation<input id="manualScan" placeholder="ID d’invitation ou URL CNE"></label><button id="manualCheck" class="gold">Vérifier l’invitation</button><p id="scanStatus"></p></div>
 <div class="panel" id="reports"><h2>Rapport de cérémonie</h2><button id="exportPdf" class="gold">Exporter le rapport PDF</button><p class="hint">Le rapport est généré dans le navigateur avec les données accessibles à votre compte.</p></div>
-<div id="adminPanel" class="panel hidden"><h2>Administration générale</h2><p>Accès réservé à l’UID administrateur configuré dans app.js et les règles Firestore.</p><div id="adminStats"></div></div>
+<div id="adminPanel" class="panel hidden central-admin">
+  <div class="central-brand"><img src="elyoung-nuptia-logo.png" alt="Logo complet ELYOUNG NUPTIA"><div><p class="eyebrow">CENTRE DE CONTRÔLE</p><h2>Administration centrale</h2><p>Supervision globale des organisateurs et des cérémonies</p></div></div>
+  <div class="central-nav" aria-label="Modules de l'administration">
+    <button type="button" data-central="overview" class="active">Vue générale</button>
+    <button type="button" data-central="organizers">Organisateurs</button>
+    <button type="button" data-central="events">Cérémonies</button>
+    <button type="button" data-central="invitations">Invitations & RSVP</button>
+    <button type="button" data-central="agents">Agents</button>
+    <button type="button" data-central="logs">Contrôles QR</button>
+    <button type="button" data-central="audit">Journal administratif</button>
+  </div>
+  <div id="adminStats" class="central-module" aria-live="polite"><p>Chargement de la vue générale…</p></div>
+  <p class="hint central-note">Chaque rubrique charge ses propres données. Une erreur dans une rubrique ne doit pas bloquer les autres.</p>
+</div>
+<div id="organizerPending" class="panel hidden"><h2>Votre compte est en cours de vérification</h2><p>L'administration centrale doit approuver votre compte avant l'accès aux fonctions d'organisation. Vous pourrez vous reconnecter après validation.</p><span class="status-pill">Validation en attente</span></div>
 </div></section>
 </section>
 <section id="public-invite" class="hidden"><div id="publicCard" class="invite"></div><div class="panel narrow"><h2>Confirmer votre présence</h2><form id="rsvpForm"><input name="guestName" required placeholder="Votre nom"><select name="attendance"><option value="yes">Je serai présent(e)</option><option value="no">Je ne pourrai pas venir</option></select><button class="gold">Envoyer ma réponse</button></form><p id="rsvpStatus"></p></div></section>
