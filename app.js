@@ -12,6 +12,31 @@ let user=null,role="guest",events=[],eventId="",eventData=null,guests=[],scanner
 let signup=false;
 let currentView="public";
 
+// Galerie V9 : 20 identités visuelles distinctes, données de cérémonie conservées.
+const INVITATION_TEMPLATES=[
+  ["emerald","Émeraude Royal","Vert profond · or · botanique"],
+  ["ivory","Ivoire Prestige","Ivoire · champagne · relief"],
+  ["burgundy","Bordeaux Impérial","Bordeaux · or · romantique"],
+  ["navy","Bleu Palais","Bleu nuit · or · majestueux"],
+  ["blackgold","Noir Diamant","Noir · or · art déco"],
+  ["garden","Jardin d’Amour","Vert tendre · fleurs · lumière"],
+  ["sunset","Romance au coucher du soleil","Ambre · cuivre · horizon"],
+  ["ocean","Horizon d’Amour","Bleu lagon · sable · océan"],
+  ["africa","Afrique Majestueuse","Terre · bronze · motifs africains"],
+  ["royal","Palais Royal","Crème · or · architecture"],
+  ["blush","Rose Poudré","Rose doux · champagne"],
+  ["marble","Marbre & Or","Pierre claire · veinures dorées"],
+  ["lavender","Lavande Élégance","Lavande · argent · douceur"],
+  ["boho","Bohème Chic","Sable · terracotta · végétal"],
+  ["whitegold","Perle & Or","Blanc nacré · or lumineux"],
+  ["forest","Forêt Enchantée","Vert forêt · brume · lumière"],
+  ["terracotta","Terre d’Afrique","Ocre · argile · soleil"],
+  ["midnight","Nuit Étoilée","Bleu profond · étoiles · or"],
+  ["floral","Floral Prestige","Fleurs · ivoire · dorure"],
+  ["classic","Classique Intemporel","Crème · typographie classique"]
+].map(([id,name,detail])=>({id,name,detail}));
+const templateName=id=>INVITATION_TEMPLATES.find(t=>t.id===id)?.name||"Émeraude Royal";
+
 function showView(view){
   currentView=view;
   const admin=view==="admin";
@@ -282,6 +307,7 @@ async function selectEvent(id){
 
   $("designColor").value=x.theme||"emerald";
   $("coverText").value=x.coverText||"Vous êtes cordialement invités";
+  renderTemplateGallery();
 
   photos=x.galleryImages||[];
   renderPhotos();
@@ -388,27 +414,58 @@ $("eventForm").onsubmit=async e=>{
 // APERÇU DE L'INVITATION
 // ======================================================
 
-function renderPreview(){
-  const f=$("eventForm");
-
-  $("invitationPreview").className=`invite theme-${$("designColor").value}`;
-
-  $("invitationPreview").innerHTML=`
-    <p>${esc($("coverText").value)}</p>
-    <h2>${esc(f.elements.couple.value||"Vos prénoms")}</h2>
-    <p>${esc(f.elements.type.value)} · ${esc(f.elements.date.value)} · ${esc(f.elements.time.value)}</p>
-    <p>${esc(f.elements.venue.value)}</p>
-    <p>${esc(f.elements.message.value)}</p>
-    ${photos.map(p=>{
-      const u=safePhoto(p.url);
-      return u?`<img src="${esc(u)}" alt="Photo de cérémonie" loading="lazy" style="${photoStyle(p)}">`:"";
-    }).join("")}
-  `;
+function invitationMarkup(data,{publicMode=false,guest=null}={}){
+  const theme=INVITATION_TEMPLATES.some(t=>t.id===data.theme)?data.theme:"emerald";
+  const images=(data.galleryImages||[]).map(p=>({ ...p,url:safePhoto(p.url)})).filter(p=>p.url);
+  const hero=images[0];
+  const gallery=images.slice(1);
+  const couple=esc(data.couple||"Vos prénoms");
+  const date=esc(data.date||"Date à préciser");
+  const time=esc(data.time||"");
+  const venue=esc(data.venue||"Lieu à préciser");
+  const message=esc(data.message||"Nous serions heureux de partager ce moment avec vous.");
+  const cover=esc(data.coverText||"Vous êtes cordialement invités");
+  return `<article class="premium-invitation invitation-${theme}">
+    <div class="premium-frame">
+      <div class="premium-topline">${publicMode?'<span>ELYOUNG NUPTIA</span>':`<span>APERÇU · ${esc(templateName(theme))}</span>`}</div>
+      <div class="premium-hero ${hero?'has-photo':'no-photo'}">
+        ${hero?`<img class="premium-hero-photo" src="${esc(hero.url)}" alt="Photographie des mariés" style="${photoStyle(hero,true)}">`:''}
+        <div class="premium-hero-shade"></div>
+        <div class="premium-hero-copy"><span class="premium-kicker">${cover}</span><div class="premium-monogram">✦</div><h1>${couple}</h1><p class="premium-subtitle">${esc(data.type||"Célébration d’union")}</p></div>
+      </div>
+      <div class="premium-details">
+        <p class="premium-invite-line">Avec joie et gratitude, nous vous invitons à célébrer notre union.</p>
+        <div class="premium-detail-grid"><div><small>DATE</small><strong>${date}</strong></div><div><small>HEURE</small><strong>${time||'À préciser'}</strong></div></div>
+        <div class="premium-venue"><span>✧</span><strong>${venue}</strong></div>
+        <p class="premium-message">${message}</p>
+        ${guest?`<div class="premium-guest">Invitation personnelle · ${esc(guest.name)} · ${1+(Number(guest.companions)||0)} place(s)</div>`:''}
+      </div>
+      ${gallery.length?`<div class="premium-gallery">${gallery.slice(0,5).map((p,i)=>`<img src="${esc(p.url)}" alt="Photo de la cérémonie ${i+2}" loading="lazy" style="${photoStyle(p,true)}">`).join('')}</div>`:''}
+      <div class="premium-bottom">Nous serons honorés de votre présence <span>✦</span></div>
+    </div>
+  </article>`;
 }
 
-$("designColor").onchange=renderPreview;
+function renderTemplateGallery(){
+  const host=$("templateGallery");
+  if(!host)return;
+  const selected=$("designColor").value||"emerald";
+  host.innerHTML=INVITATION_TEMPLATES.map(t=>`<button type="button" class="template-choice ${t.id===selected?'selected':''}" data-template="${t.id}" aria-pressed="${t.id===selected}"><span class="template-swatch swatch-${t.id}"><i>✦</i><b>Prénoms</b><small>NOTRE CÉLÉBRATION</small></span><strong>${t.name}</strong><small>${t.detail}</small><em>${t.id===selected?'Modèle choisi':'Choisir ce modèle'}</em></button>`).join("");
+  host.querySelectorAll("[data-template]").forEach(btn=>btn.onclick=()=>{ $("designColor").value=btn.dataset.template; renderTemplateGallery(); renderPreview(); });
+}
+
+function renderPreview(){
+  const f=$("eventForm");
+  const data={couple:f.elements.couple.value,type:f.elements.type.value,date:f.elements.date.value,time:f.elements.time.value,venue:f.elements.venue.value,message:f.elements.message.value,theme:$("designColor").value,coverText:$("coverText").value,galleryImages:photos};
+  $("invitationPreview").className="invite premium-preview";
+  $("invitationPreview").innerHTML=invitationMarkup(data);
+  renderTemplateGallery();
+}
+
+$("designColor").onchange=()=>{renderTemplateGallery();renderPreview();};
 $("coverText").oninput=renderPreview;
 $("eventForm").addEventListener("input",renderPreview);
+renderTemplateGallery();
 
 // ======================================================
 // IMPORTATION DES PHOTOS VERS CLOUDINARY
@@ -1250,31 +1307,8 @@ async function publicInvite(){
       g=gs.data();
     }
 
-    $("publicCard").innerHTML=`
-      <img class="invitation-brand-logo" src="elyoung-nuptia-logo.png" alt="Logo ELYOUNG NUPTIA">
-
-      <p>${esc(d.coverText)}</p>
-      <h1>${esc(d.couple)}</h1>
-      <p>${esc(d.type)} — ${esc(d.date)} — ${esc(d.time)}</p>
-      <p>${esc(d.venue)}</p>
-      <p>${esc(d.message)}</p>
-
-      ${(d.galleryImages||[]).map((p,i)=>{
-        const u=safePhoto(p.url);
-
-        return u
-          ?`<img class="public-gallery-photo" src="${esc(u)}" alt="Galerie cérémonie ${i+1}" loading="lazy" style="${photoStyle(p,true)}">`
-          :"";
-      }).join("")}
-
-      ${d.coverImageUrl&&!d.galleryImages?.length
-        ?`<img src="${esc(safePhoto(d.coverImageUrl))}" alt="Cérémonie">`
-        :""}
-
-      ${g
-        ?`<h3>Invitation personnelle : ${esc(g.name)}</h3><p>Places : ${1+g.companions}</p>`
-        :""}
-    `;
+    $("publicCard").className="invite premium-public";
+    $("publicCard").innerHTML=invitationMarkup(d,{publicMode:true,guest:g});
 
     if(g){
       $("rsvpForm").elements.guestName.value=g.name;
